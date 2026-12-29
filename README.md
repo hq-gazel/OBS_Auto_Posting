@@ -67,7 +67,9 @@ OBSのスクリプト設定画面で、各サービスのAPI情報を入力し�
 OBS Studioのスクリプト設定画面で「Blueskyに通知を送る」にチェックを入れ、以下の情報を入力します。
 
 - **Blueskyのアカウント名**: あなたのBlueskyハンドル (例: `yourname.bsky.social`)
-- **Blueskyのパスワード**: あなたのBlueskyのパスワード
+- **Blueskyのアプリパスワード**: Blueskyの「設定」→「プライバシーとセキュリティ」→「アプリパスワード」で作成した `xxxx-xxxx-xxxx-xxxx` 形式の文字列 (DMへのアクセス許可は不要)
+
+通常のログインパスワードは使わないでください。メール認証(2FA)が有効な場合、`AuthFactorTokenRequired` エラーで投稿に失敗します。
 
 #### Discord Webhook URL設定
 

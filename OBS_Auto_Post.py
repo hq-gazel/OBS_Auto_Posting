@@ -26,6 +26,9 @@ debug_log = False
 SNS_retry_cnt = 5
 SNS_retry_interval = 100
 REQUEST_TIMEOUT = 10
+# メール認証(2FA)が有効なアカウントに通常のパスワードでログインした時のエラーコード
+BLUESKY_2FA_ERROR = "AuthFactorTokenRequired"
+BLUESKY_2FA_HINT = "メール認証(2FA)が有効なため、通常のパスワードではログインできません。Blueskyでアプリパスワードを作成して設定してください。"
 
 
 def log(message):
@@ -50,6 +53,10 @@ def _with_retry(fn, name):
             return log(f"{name}に通知を送信しました。")
         except Exception as e:
             log(f"{name}への通知送信に失敗しました。{i + 1}/{retry_count}回目: {e}")
+            if BLUESKY_2FA_ERROR in str(e):
+                # 再試行しても成功せず、確認コードのメールが増えるだけなので打ち切る
+                log(BLUESKY_2FA_HINT)
+                break
             if i != retry_count - 1:
                 time.sleep(max(SNS_retry_interval, 1))
     log(f"{name}通知の送信を中断しました。")
@@ -256,6 +263,8 @@ def _run_connection_test():
             log("[OK] Bluesky: ログインに成功しました。")
         except Exception as e:
             log(f"[NG] Bluesky: {e}")
+            if BLUESKY_2FA_ERROR in str(e):
+                log(BLUESKY_2FA_HINT)
     else:
         log("[--] Bluesky: 未設定または無効のためスキップしました。")
 
@@ -283,7 +292,7 @@ def script_properties():
 
     obs.obs_properties_add_bool(props, "notify_Bluesky", "Blueskyに通知を送る")
     obs.obs_properties_add_text(props, "Bluesky_account", "Blueskyのアカウント名", obs.OBS_TEXT_DEFAULT)
-    obs.obs_properties_add_text(props, "Bluesky_password", "Blueskyのパスワード", obs.OBS_TEXT_PASSWORD)
+    obs.obs_properties_add_text(props, "Bluesky_password", "Blueskyのアプリパスワード", obs.OBS_TEXT_PASSWORD)
 
     obs.obs_properties_add_bool(props, "notify_discord", "Discordに通知を送る")
     obs.obs_properties_add_text(props, "webhook_url", "Webhook URL", obs.OBS_TEXT_PASSWORD)
